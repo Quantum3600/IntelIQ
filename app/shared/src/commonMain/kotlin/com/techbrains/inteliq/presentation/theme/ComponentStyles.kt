@@ -37,8 +37,6 @@ typealias NavShapeQuad = NavShapeQuad
  */
 object ComponentStyles {
 
-    val floatingNavBarStyle: Style
-        @Composable get() = NavigationStyles.floatingNavBarStyle
 
     val navIndicatorStyle: Style
         @Composable get() = NavigationStyles.navIndicatorStyle

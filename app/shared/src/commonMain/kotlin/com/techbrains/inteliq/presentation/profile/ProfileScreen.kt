@@ -6,34 +6,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,14 +37,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.techbrains.inteliq.presentation.theme.Flame
+import com.techbrains.inteliq.presentation.navigation.LocalBottomNavBarPadding
+import com.techbrains.inteliq.presentation.profile.components.DifficultyMasteryCard
+import com.techbrains.inteliq.presentation.profile.components.HeatmapCard
+import com.techbrains.inteliq.presentation.profile.components.HeatmapData
+import com.techbrains.inteliq.presentation.navigation.BackHandler
+import com.techbrains.inteliq.presentation.profile.components.ProfileCard
+import com.techbrains.inteliq.presentation.profile.components.TopicMasteryCard
+import com.techbrains.inteliq.presentation.theme.IntelIQTheme
 import com.techbrains.inteliq.presentation.theme.ThemeState
+import io.github.quantum3600.stardust.StardustMesh
+import io.github.quantum3600.stardust.stardust
+import io.github.quantum3600.stardust.utils.rememberSimplexAnimatedMesh
 
 enum class ProfilePageMode {
     PROFILE_OVERVIEW,
@@ -65,9 +68,14 @@ fun ProfileScreen(
     onUpdateThemeState: (ThemeState) -> Unit = {},
     onLogout: () -> Unit = {},
     userName: String = "Student User",
-    userEmail: String = "student@inteliq.edu"
+    userEmail: String = "student@inteliq.edu",
+    heatmapData: HeatmapData? = null
 ) {
     var pageMode by remember { mutableStateOf(ProfilePageMode.PROFILE_OVERVIEW) }
+
+    BackHandler(enabled = pageMode == ProfilePageMode.SETTINGS) {
+        pageMode = ProfilePageMode.PROFILE_OVERVIEW
+    }
 
     Box(
         modifier = modifier
@@ -86,6 +94,8 @@ fun ProfileScreen(
                     ProfileMainOverview(
                         userName = userName,
                         userEmail = userEmail,
+                        seedColor = themeState.seedColor,
+                        heatmapData = heatmapData,
                         onOpenSettings = { pageMode = ProfilePageMode.SETTINGS }
                     )
                 }
@@ -109,368 +119,210 @@ fun ProfileScreen(
 private fun ProfileMainOverview(
     userName: String,
     userEmail: String,
+    seedColor: Color = MaterialTheme.colorScheme.primary,
+    heatmapData: HeatmapData? = null,
     onOpenSettings: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
-    Column(
+    val w = 4
+    val h = 4
+    val dynamicMeshPalette = remember(seedColor) {
+        generateMeshMatrixFromSeed(seedColor, w, h)
+    }
+    val anim = rememberSimplexAnimatedMesh(
+        w,
+        h,
+        dynamicMeshPalette,
+        animationSpeed = 1.5f,
+        noiseIntensity = 0.6f
+    )
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.Start
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        // Top Header Row with Settings Button on Top Right
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
         ) {
-            Column {
-                Text(
-                    text = "Profile",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Student account overview & activity stats",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-                )
-            }
-
-            // Button on Top Right to navigate to Settings
-            Surface(
-                onClick = onOpenSettings,
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
+            // Top Section with Animated StardustMesh + Linear Gradient Mask covering bottom 80%
+            Box(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Settings",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
+                // 1. Animated Stardust Mesh Background dynamically generated from seedColor
+                StardustMesh(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .stardust(intensity = 0.8f),
+                    width = w,
+                    height = h,
+                    state = anim.state
+                )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // User Profile Summary Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+                // 2. Linear Gradient Mask fading out smoothly towards bottom
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Avatar",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = userName,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                        .matchParentSize()
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colorStops = arrayOf(
+                                    0.0f to Color.Transparent,
+                                    0.8f to MaterialTheme.colorScheme.background,
+                                    1.0f to MaterialTheme.colorScheme.background
+                                )
+                            )
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                )
+
+                // 3. Top Header Row & Profile Card content
+                Column(
+                    modifier = Modifier.statusBarsPadding(),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    // Top Header Row with Settings Button on Top Right
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Profile",
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        // Settings Button on Top Right
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            onClick = onOpenSettings,
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
-                            Text(
-                                text = "STUDENT",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = "Settings",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = userEmail,
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                    )
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = "Active Account • Member since Jan 2025",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    ProfileCard(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        name = userName,
+                        username = userEmail,
+                        onSettingsClick = onOpenSettings
                     )
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Quick Navigation to Settings Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onOpenSettings() },
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = "Account & Theme Settings",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Theme mode, seed color palette & account security",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Go to Settings",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Learning Statistics Cards Grid
-        Text(
-            text = "Learning Activity",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatCard(
-                title = "Current Streak",
-                value = "5 Days",
-                iconText = "🔥",
-                accentColor = Flame,
-                modifier = Modifier.weight(1f)
-            )
-
-            StatCard(
-                title = "Total Earned",
-                value = "1,250 XP",
-                iconText = "⚡",
-                accentColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            StatCard(
-                title = "Skills Mastered",
-                value = "12 / 20",
-                iconText = "🎯",
-                accentColor = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f)
-            )
-
-            StatCard(
-                title = "Active Courses",
-                value = "3 Courses",
-                iconText = "📚",
-                accentColor = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Achievements & Badges Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
+            // Remaining cards below the top header/profile section
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                    .padding(top = 20.dp, bottom = 24.dp + LocalBottomNavBarPadding.current),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 horizontalAlignment = Alignment.Start
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.EmojiEvents,
-                        contentDescription = "Achievements",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Recent Achievements",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                DifficultyMasteryCard(modifier = Modifier.padding(horizontal = 16.dp))
 
-                Spacer(modifier = Modifier.height(12.dp))
+                TopicMasteryCard(modifier = Modifier.padding(horizontal = 16.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    BadgeChip("🔥 5-Day Streak", "Consistent Practice", Modifier.weight(1f))
-                    BadgeChip("⚡ 1K XP Club", "Active Learner", Modifier.weight(1f))
-                    BadgeChip("🏆 Quick Learner", "High Accuracy", Modifier.weight(1f))
-                }
+                HeatmapCard(modifier = Modifier.padding(horizontal = 16.dp), data = heatmapData)
             }
         }
     }
 }
 
-@Composable
-private fun StatCard(
-    title: String,
-    value: String,
-    iconText: String,
-    accentColor: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = title,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                )
-                Text(text = iconText, fontSize = 16.sp)
-            }
+private fun generateMeshMatrixFromSeed(seedColor: Color, width: Int = 4, height: Int = 4): List<Color> {
+    val hsv = FloatArray(3)
+    rgbToHsv(seedColor.red, seedColor.green, seedColor.blue, hsv)
+    val baseHue = hsv[0]
+    val baseSat = hsv[1].coerceAtLeast(0.6f)
+    val baseVal = hsv[2].coerceAtLeast(0.75f)
 
-            Spacer(modifier = Modifier.height(8.dp))
+    val list = ArrayList<Color>(width * height)
+    for (row in 0 until height) {
+        for (col in 0 until width) {
+            val colFraction = if (width > 1) col.toFloat() / (width - 1) else 0.5f
+            val rowFraction = if (height > 1) row.toFloat() / (height - 1) else 0.5f
 
-            Text(
-                text = value,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = accentColor
-            )
+            // Wide horizontal (±70°) and vertical (±45°) hue spread for a prominent multi-tone animated gradient
+            val hueOffset = (colFraction - 0.5f) * 120f + (rowFraction - 0.5f) * 120f
+            val hue = (baseHue + hueOffset + 3600f) % 360f
+
+            // High saturation and brightness for rich, vibrant palette colors
+            val sat = (baseSat * (0.80f + 0.20f * colFraction - 0.08f * rowFraction)).coerceIn(0.65f, 1.0f)
+            val value = (baseVal * (0.88f + 0.12f * (1f - colFraction * 0.25f))).coerceIn(0.75f, 1.0f)
+
+            list.add(hsvToColor(hue, sat, value))
         }
+    }
+    return list
+}
+
+private fun rgbToHsv(r: Float, g: Float, b: Float, hsv: FloatArray) {
+    val max = maxOf(r, maxOf(g, b))
+    val min = minOf(r, minOf(g, b))
+    val delta = max - min
+
+    hsv[2] = max
+
+    if (max != 0f) {
+        hsv[1] = delta / max
+    } else {
+        hsv[1] = 0f
+        hsv[0] = 0f
+        return
+    }
+
+    if (delta == 0f) {
+        hsv[0] = 0f
+    } else {
+        hsv[0] = when (max) {
+            r -> (g - b) / delta + (if (g < b) 6f else 0f)
+            g -> (b - r) / delta + 2f
+            else -> (r - g) / delta + 4f
+        } * 60f
     }
 }
 
+private fun hsvToColor(h: Float, s: Float, v: Float): Color {
+    val c = v * s
+    val x = c * (1f - kotlin.math.abs((h / 60f) % 2f - 1f))
+    val m = v - c
+
+    val (r1, g1, b1) = when ((h / 60f).toInt() % 6) {
+        0 -> Triple(c, x, 0f)
+        1 -> Triple(x, c, 0f)
+        2 -> Triple(0f, c, x)
+        3 -> Triple(0f, x, c)
+        4 -> Triple(x, 0f, c)
+        else -> Triple(c, 0f, x)
+    }
+
+    return Color(
+        red = (r1 + m).coerceIn(0f, 1f),
+        green = (g1 + m).coerceIn(0f, 1f),
+        blue = (b1 + m).coerceIn(0f, 1f),
+        alpha = 1f
+    )
+}
+
+@Preview
 @Composable
-private fun BadgeChip(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-        }
+fun ProfileScreenPreview() {
+    IntelIQTheme {
+        ProfileScreen()
     }
 }

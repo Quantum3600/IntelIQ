@@ -25,6 +25,7 @@ import com.techbrains.inteliq.presentation.auth.AuthViewModel
 import com.techbrains.inteliq.presentation.courses.CoursesScreen
 import com.techbrains.inteliq.presentation.dashboard.DashboardScreen
 import com.techbrains.inteliq.presentation.navigation.AdaptiveNavigationLayout
+import com.techbrains.inteliq.presentation.navigation.BackHandler
 import com.techbrains.inteliq.presentation.navigation.ScreenDestination
 import com.techbrains.inteliq.presentation.navigation.rememberNavigator
 import com.techbrains.inteliq.presentation.profile.ProfileScreen
@@ -66,6 +67,10 @@ fun App(
         style = themeState.paletteStyle
     ) {
         val navigator = rememberNavigator(initialDestination = ScreenDestination.Auth)
+
+        BackHandler(enabled = navigator.canGoBack) {
+            navigator.popBackStack()
+        }
 
         // Setup Dependencies
         val httpClient = remember {

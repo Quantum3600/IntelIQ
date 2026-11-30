@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -72,6 +73,7 @@ import com.techbrains.inteliq.presentation.theme.DarkThemeMode
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+val LocalBottomNavBarPadding = staticCompositionLocalOf { 0.dp }
 
 /**
  * Adaptive Window Size Classification (per official Material 3 / @adaptive skill)
@@ -124,6 +126,7 @@ fun AdaptiveNavigationLayout(
             AdaptiveWindowSizeClass.COMPACT -> {
                 // Mobile Layout: Top Header + Main Content + Floating Nav Bar at Bottom
                 Scaffold(
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
                         if (showTopHeader) {
                             TopHeaderAppLogoAndStats(
@@ -139,12 +142,14 @@ fun AdaptiveNavigationLayout(
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .hazeSource(hazeState)
-                        ) {
-                            content()
+                        CompositionLocalProvider(LocalBottomNavBarPadding provides 68.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .hazeSource(hazeState)
+                            ) {
+                                content()
+                            }
                         }
 
                         // Floating Navigation Bar anchored at bottom with shadow clearance space
@@ -177,6 +182,7 @@ fun AdaptiveNavigationLayout(
                     )
 
                     Scaffold(
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         topBar = {
                             if (showTopHeader) {
                                 TopHeaderAppLogoAndStats(
@@ -187,13 +193,15 @@ fun AdaptiveNavigationLayout(
                             }
                         }
                     ) { innerPadding ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .hazeSource(hazeState)
-                                .padding(innerPadding)
-                        ) {
-                            content()
+                        CompositionLocalProvider(LocalBottomNavBarPadding provides 0.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .hazeSource(hazeState)
+                                    .padding(innerPadding)
+                            ) {
+                                content()
+                            }
                         }
                     }
                 }
@@ -246,6 +254,7 @@ fun AdaptiveNavigationLayout(
                     }
 
                     Scaffold(
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         topBar = {
                             if (showTopHeader) {
                                 TopHeaderAppLogoAndStats(
@@ -256,17 +265,19 @@ fun AdaptiveNavigationLayout(
                             }
                         }
                     ) { innerPadding ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                        ) {
+                        CompositionLocalProvider(LocalBottomNavBarPadding provides 0.dp) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .hazeSource(hazeState)
+                                    .padding(innerPadding)
                             ) {
-                                content()
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .hazeSource(hazeState)
+                                ) {
+                                    content()
+                                }
                             }
                         }
                     }

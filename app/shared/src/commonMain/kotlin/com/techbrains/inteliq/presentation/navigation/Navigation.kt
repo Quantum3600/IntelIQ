@@ -2,6 +2,7 @@ package com.techbrains.inteliq.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,17 +26,66 @@ sealed interface ScreenDestination {
 }
 
 class Navigator(initialDestination: ScreenDestination = ScreenDestination.Auth) {
+    private val backStack = mutableStateListOf<ScreenDestination>(initialDestination)
+
     var currentDestination by mutableStateOf<ScreenDestination>(initialDestination)
         private set
 
-    var currentMainTab by mutableStateOf<ScreenDestination.Main>(ScreenDestination.Main.Home)
+    var currentMainTab by mutableStateOf<ScreenDestination.Main>(
+        (initialDestination as? ScreenDestination.Main) ?: ScreenDestination.Main.Home
+    )
         private set
 
+    val canGoBack: Boolean
+        get() {
+            if (backStack.size > 1) return true
+            if (currentDestination is ScreenDestination.Main && currentDestination != ScreenDestination.Main.Home) return true
+            return false
+        }
+
     fun navigateTo(destination: ScreenDestination) {
+        if (destination == currentDestination) return
+
         if (destination is ScreenDestination.Main) {
             currentMainTab = destination
+            if (destination == ScreenDestination.Main.Home) {
+                backStack.clear()
+                backStack.add(ScreenDestination.Main.Home)
+            } else {
+                if (backStack.isEmpty() || backStack.first() != ScreenDestination.Main.Home) {
+                    backStack.clear()
+                    backStack.add(ScreenDestination.Main.Home)
+                }
+                backStack.removeAll { it == destination }
+                backStack.add(destination)
+            }
+        } else {
+            if (destination is ScreenDestination.Auth || destination is ScreenDestination.Splash) {
+                backStack.clear()
+            }
+            backStack.add(destination)
         }
+
         currentDestination = destination
+    }
+
+    fun popBackStack(): Boolean {
+        if (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+            val previous = backStack.last()
+            currentDestination = previous
+            if (previous is ScreenDestination.Main) {
+                currentMainTab = previous
+            }
+            return true
+        } else if (currentDestination is ScreenDestination.Main && currentDestination != ScreenDestination.Main.Home) {
+            backStack.clear()
+            backStack.add(ScreenDestination.Main.Home)
+            currentMainTab = ScreenDestination.Main.Home
+            currentDestination = ScreenDestination.Main.Home
+            return true
+        }
+        return false
     }
 }
 

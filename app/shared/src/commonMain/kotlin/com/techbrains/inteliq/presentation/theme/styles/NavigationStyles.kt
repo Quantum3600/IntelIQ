@@ -37,15 +37,7 @@ data class NavShapeQuad(
 object NavigationStyles {
 
     /** Floating Navigation Bar Container Style */
-    val floatingNavBarStyle: Style
-        @Composable get() {
-            val colors = MaterialTheme.colorScheme
-            return Style {
-                background(Color.Transparent)
-                shape(ContinuousCapsule())
-                contentPadding(6.dp)
-            }
-        }
+
 
     /** Inner Animated Selection Indicator Style */
     val navIndicatorStyle: Style

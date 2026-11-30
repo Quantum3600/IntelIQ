@@ -26,6 +26,7 @@ import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
 import androidx.compose.foundation.style.styleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,23 +69,15 @@ fun FloatingNavigationBar(
 ) {
     val activeHaze = hazeState ?: LocalHazeState.current
     val blurStyle = remember { HazeBlurStyle { blurRadius(20.dp) } }
-    val barModifier = if (activeHaze != null) {
-        modifier.hazeBlur(
-            input = HazeInput.Backdrop(activeHaze),
-            style = HazeMaterials.thin()
-        )
-    } else modifier
 
     Box(
-        modifier = barModifier
+        modifier = modifier
             .wrapContentSize()
+            .clip(ContinuousCapsule)
             .hazeBlur(
                 input = HazeInput.Backdrop(activeHaze),
                 style = blurStyle
-            )
-            .styleable(
-                style = ComponentStyles.floatingNavBarStyle
-            ),
+            ).padding(6.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -193,9 +187,13 @@ fun FloatingNavigationBarPreview() {
     IntelIQTheme(
         darkTheme = false
     ) {
-        FloatingNavigationBar(
-            currentTab = ScreenDestination.Main.Home,
-            onTabSelected = {}
-        )
+        Surface(
+            color = Color.Cyan
+        ) {
+            FloatingNavigationBar(
+                currentTab = ScreenDestination.Main.Home,
+                onTabSelected = {}
+            )
+        }
     }
 }

@@ -1,4 +1,4 @@
-package com.techbrains.inteliq.presentation.dashboard
+package com.techbrains.inteliq.presentation.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DashboardScreen(
+fun HomeScreen(
     onStartPractice: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {

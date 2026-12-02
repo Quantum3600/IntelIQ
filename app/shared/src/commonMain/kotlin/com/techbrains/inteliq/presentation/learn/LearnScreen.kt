@@ -1,4 +1,4 @@
-package com.techbrains.inteliq.presentation.progress
+package com.techbrains.inteliq.presentation.learn
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,13 +18,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun ProgressScreen(
+fun LearnScreen(
+    onCourseClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .statusBarsPadding()
             .background(MaterialTheme.colorScheme.background)
             .padding(24.dp)
     ) {
@@ -34,7 +33,7 @@ fun ProgressScreen(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = "Discover & Insights",
+                text = "Learn & Skill Mastery",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -43,7 +42,7 @@ fun ProgressScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Real-time skill mastery levels and attempt history",
+                text = "Explore prerequisite skills and mastery levels",
                 fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
             )

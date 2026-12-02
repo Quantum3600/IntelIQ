@@ -623,7 +623,7 @@ fun AuthFormPane(
 }
 
 
-@Preview
+ @Preview
 @Composable
 fun AuthScreenPreview() {
     IntelIQTheme {

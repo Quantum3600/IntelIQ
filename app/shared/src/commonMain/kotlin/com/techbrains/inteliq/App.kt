@@ -22,15 +22,11 @@ import com.techbrains.inteliq.domain.usecase.RegisterUseCase
 import com.techbrains.inteliq.presentation.auth.AuthIntent
 import com.techbrains.inteliq.presentation.auth.AuthScreen
 import com.techbrains.inteliq.presentation.auth.AuthViewModel
-import com.techbrains.inteliq.presentation.courses.CoursesScreen
-import com.techbrains.inteliq.presentation.dashboard.DashboardScreen
 import com.techbrains.inteliq.presentation.navigation.AdaptiveNavigationLayout
 import com.techbrains.inteliq.presentation.navigation.BackHandler
 import com.techbrains.inteliq.presentation.navigation.ScreenDestination
 import com.techbrains.inteliq.presentation.navigation.rememberNavigator
 import com.techbrains.inteliq.presentation.profile.ProfileScreen
-import com.techbrains.inteliq.presentation.progress.ProgressScreen
-import com.techbrains.inteliq.presentation.quiz.QuizScreen
 import com.techbrains.inteliq.presentation.splash.SplashScreen
 import com.techbrains.inteliq.presentation.theme.DarkThemeMode
 import com.techbrains.inteliq.presentation.theme.IntelIQTheme
@@ -46,6 +42,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.Modifier
+import com.techbrains.inteliq.presentation.discover.DiscoverScreen
+import com.techbrains.inteliq.presentation.home.HomeScreen
+import com.techbrains.inteliq.presentation.learn.LearnScreen
+import com.techbrains.inteliq.presentation.practice.PracticeScreen
 
 @Composable
 fun App(
@@ -241,10 +241,10 @@ private fun MainTabContent(
         label = "MainTabTransition"
     ) { tab ->
         when (tab) {
-            ScreenDestination.Main.Home -> DashboardScreen()
-            ScreenDestination.Main.Learn -> CoursesScreen()
-            ScreenDestination.Main.Discover -> ProgressScreen()
-            ScreenDestination.Main.Practice -> QuizScreen()
+            ScreenDestination.Main.Home -> HomeScreen()
+            ScreenDestination.Main.Learn -> LearnScreen()
+            ScreenDestination.Main.Discover -> DiscoverScreen()
+            ScreenDestination.Main.Practice -> PracticeScreen()
             ScreenDestination.Main.Profile -> ProfileScreen(
                 modifier = Modifier,
                 themeState = themeState,

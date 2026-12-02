@@ -1,4 +1,4 @@
-package com.techbrains.inteliq.presentation.courses
+package com.techbrains.inteliq.presentation.practice
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,9 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun CoursesScreen(
-    onCourseClick: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+fun PracticeScreen(
+    modifier: Modifier = Modifier,
+    onQuestionClick: (String) -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -33,7 +33,7 @@ fun CoursesScreen(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = "Learn & Skill Mastery",
+                text = "Practice Arena",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -42,7 +42,7 @@ fun CoursesScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Explore prerequisite skills and mastery levels",
+                text = "Filter problems by difficulty, skill tag, and status",
                 fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
             )

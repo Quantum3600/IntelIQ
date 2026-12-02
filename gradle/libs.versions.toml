@@ -28,6 +28,7 @@ stardust = "2.0.0-alpha02"
 capsule = "1.2.0"
 backdrop = "2.0.1"
 coil = "3.6.3"
+#hotswan = "2.3.0"
 
 [libraries]
 betterwindow = { module = "dev.brahmkshatriya:betterwindow", version.ref = "betterwindow" }
@@ -86,6 +87,7 @@ coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil"}
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 
 [plugins]
+#hotswan-compiler = { id = "com.github.skydoves.compose.hotswan.compiler", version.ref = "hotswan" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

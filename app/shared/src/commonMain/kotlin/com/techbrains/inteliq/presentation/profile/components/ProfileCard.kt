@@ -1,5 +1,6 @@
 package com.techbrains.inteliq.presentation.profile.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,12 +20,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,11 +40,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
@@ -50,6 +61,11 @@ import androidx.compose.ui.unit.sp
 import com.kyant.capsule.ContinuousCapsule
 import com.kyant.capsule.ContinuousRoundedRectangle
 import com.techbrains.inteliq.presentation.theme.IntelIQTheme
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import inteliq.app.shared.generated.resources.Res
 import inteliq.app.shared.generated.resources.fredoka_variable_font_wdth_wght
 import inteliq.app.shared.generated.resources.profile
@@ -77,9 +93,41 @@ fun ProfileCard(
     eloRating: String = "2,140",
     eloTier: String = "Master",
     isVerified: Boolean = true,
+    hazeState: HazeState? = null,
     onShareProfile: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
 ) {
+    val colors = MaterialTheme.colorScheme
+    val isLight = colors.surface.luminance() >= 0.5f
+    val cardShape = ContinuousRoundedRectangle(32.dp)
+
+    val blurStyle = remember(colors.surface, isLight) {
+        HazeBlurStyle {
+            blurEnabled(true)
+            blurRadius(40.dp)
+            backgroundColor(Color.Transparent)
+            colorEffects(
+                listOf(
+                    HazeColorEffect.tint(
+                        colors.surface.copy(alpha = if (isLight) 0.22f else 0.14f)
+                    )
+                )
+            )
+            fallbackColorEffect(
+                HazeColorEffect.tint(
+                    colors.surface.copy(alpha = if (isLight) 0.65f else 0.54f)
+                )
+            )
+        }
+    }
+
+    val glassSheen = Brush.verticalGradient(
+        colors = listOf(
+            colors.surface.copy(alpha = if (isLight) 0.20f else 0.14f),
+            colors.surface.copy(alpha = if (isLight) 0.08f else 0.06f)
+        )
+    )
+
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val isCompact = maxWidth < 680.dp
         val isWide = maxWidth >= 720.dp
@@ -90,27 +138,41 @@ fun ProfileCard(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.TopCenter
         ) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = avatarOffset),
-                shape = ContinuousRoundedRectangle(32.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            val baseCardModifier = Modifier
+                .fillMaxWidth()
+                .padding(top = avatarOffset)
+                .clip(cardShape)
+            val cardModifier = if (hazeState != null) {
+                baseCardModifier.hazeBlur(
+                    input = HazeInput.Backdrop(hazeState),
+                    style = blurStyle
+                )
+            } else {
+                baseCardModifier
+            }
+
+            Surface(
+                modifier = cardModifier,
+                shape = cardShape,
+                color = if (hazeState != null) Color.Transparent else colors.surfaceVariant,
+                shadowElevation = 0.dp,
             ) {
-                Column(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(
-                            top = if (isCompact) (avatarOffset + 16.dp) else 16.dp,
-                            bottom = 12.dp,
-                            start = 12.dp,
-                            end = 12.dp
-                        ),
-                    horizontalAlignment = if (isCompact) Alignment.CenterHorizontally else Alignment.Start
+                        .background(glassSheen)
                 ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                top = if (isCompact) (avatarOffset + 16.dp) else 16.dp,
+                                bottom = 12.dp,
+                                start = 12.dp,
+                                end = 12.dp
+                            ),
+                        horizontalAlignment = if (isCompact) Alignment.CenterHorizontally else Alignment.Start
+                    ) {
                     if (!isCompact) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -170,28 +232,32 @@ fun ProfileCard(
                         ) {
                             StatCard(
                                 modifier = Modifier.weight(1f),
-                                icon = "✓",
+                                icon = Icons.Default.CheckCircle,
+                                iconTint = Color(0xFF10B981),
                                 title = "SOLVED PROBLEMS",
                                 primaryValue = solvedProblems.toString(),
                                 secondaryValue = "/ $totalProblems total"
                             )
                             StatCard(
                                 modifier = Modifier.weight(1f),
-                                icon = "🔥",
+                                icon = Icons.Default.LocalFireDepartment,
+                                iconTint = Color(0xFFF59E0B),
                                 title = "CURRENT STREAK",
                                 primaryValue = currentStreak.toString(),
                                 secondaryValue = "Days on Fire"
                             )
                             StatCard(
                                 modifier = Modifier.weight(1f),
-                                icon = "⚡",
+                                icon = Icons.Default.Bolt,
+                                iconTint = Color(0xFF0EA5E9),
                                 title = "MAX STREAK",
                                 primaryValue = maxStreak.toString(),
                                 secondaryValue = "Personal Best"
                             )
                             StatCard(
                                 modifier = Modifier.weight(1f),
-                                icon = "🏆",
+                                icon = Icons.Default.EmojiEvents,
+                                iconTint = Color(0xFF8B5CF6),
                                 title = "GLOBAL RATING",
                                 primaryValue = eloRating,
                                 badgeText = eloTier
@@ -208,14 +274,16 @@ fun ProfileCard(
                             ) {
                                 StatCard(
                                     modifier = Modifier.weight(1f),
-                                    icon = "✓",
+                                    icon = Icons.Default.CheckCircle,
+                                    iconTint = Color(0xFF10B981),
                                     title = "SOLVED PROBLEMS",
                                     primaryValue = solvedProblems.toString(),
                                     secondaryValue = "/ $totalProblems total"
                                 )
                                 StatCard(
                                     modifier = Modifier.weight(1f),
-                                    icon = "🔥",
+                                    icon = Icons.Default.LocalFireDepartment,
+                                    iconTint = Color(0xFFF59E0B),
                                     title = "CURRENT STREAK",
                                     primaryValue = currentStreak.toString(),
                                     secondaryValue = "Days on Fire"
@@ -227,14 +295,16 @@ fun ProfileCard(
                             ) {
                                 StatCard(
                                     modifier = Modifier.weight(1f),
-                                    icon = "⚡",
+                                    icon = Icons.Default.Bolt,
+                                    iconTint = Color(0xFF0EA5E9),
                                     title = "MAX STREAK",
                                     primaryValue = maxStreak.toString(),
                                     secondaryValue = "Personal Best"
                                 )
                                 StatCard(
                                     modifier = Modifier.weight(1f),
-                                    icon = "🏆",
+                                    icon = Icons.Default.EmojiEvents,
+                                    iconTint = Color(0xFF8B5CF6),
                                     title = "GLOBAL RATING",
                                     primaryValue = eloRating,
                                     badgeText = eloTier
@@ -242,6 +312,7 @@ fun ProfileCard(
                             }
                         }
                     }
+                }
                 }
             }
 
@@ -335,16 +406,6 @@ fun ProfileAvatarWithBadge(
     }
 }
 
-@Composable
-fun ProfileImage(
-    image: Painter,
-    modifier: Modifier = Modifier,
-) {
-    ProfileAvatarWithBadge(
-        image = image,
-        modifier = modifier
-    )
-}
 
 @Composable
 private fun ProfileDetails(
@@ -393,9 +454,14 @@ private fun ProfileDetails(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (username.isNotBlank()) {
+                    val isLight = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = if (isLight) 0.28f else 0.18f),
+                        border = BorderStroke(
+                            0.75.dp,
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = if (isLight) 0.12f else 0.14f)
+                        )
                     ) {
                         Text(
                             text = if (username.startsWith("@")) username else "@$username",
@@ -413,13 +479,24 @@ private fun ProfileDetails(
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                         border = CardDefaults.outlinedCardBorder()
                     ) {
-                        Text(
-                            text = "💎 $leagueRank",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Diamond,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = leagueRank,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
                 }
             }
@@ -435,11 +512,11 @@ private fun ProfileDetails(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (joinedDate.isNotBlank()) {
-                    ProfileMetaItem(icon = "📅", text = joinedDate)
+                    ProfileMetaItem(icon = Icons.Default.CalendarToday, text = joinedDate)
                 }
                 Spacer(Modifier.width(8.dp))
                 if (region.isNotBlank()) {
-                    ProfileMetaItem(icon = "🏳", text = region)
+                    ProfileMetaItem(icon = Icons.Default.Public, text = region)
                 }
             }
         }
@@ -448,7 +525,7 @@ private fun ProfileDetails(
 
 @Composable
 private fun ProfileMetaItem(
-    icon: String,
+    icon: ImageVector,
     text: String,
     modifier: Modifier = Modifier,
 ) {
@@ -457,7 +534,12 @@ private fun ProfileMetaItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = icon, fontSize = 13.sp)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+            modifier = Modifier.size(13.dp)
+        )
         Text(
             text = text,
             fontSize = 12.sp,
@@ -508,13 +590,20 @@ private fun ProfileActions(
             )
         }
         Spacer(modifier = Modifier.width(2.dp))
+        val isLight = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
         IconButton(
             onClick = onSettingsClick,
-            modifier = Modifier.height(44.dp),
+            modifier = Modifier
+                .height(44.dp)
+                .border(
+                    width = 0.75.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isLight) 0.12f else 0.14f),
+                    shape = ContinuousCapsule()
+                ),
             shape = ContinuousCapsule(),
             colors = IconButtonDefaults.iconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (isLight) 0.28f else 0.18f),
+                contentColor = MaterialTheme.colorScheme.onSurface
             ),
         ) {
             Icon(
@@ -528,10 +617,11 @@ private fun ProfileActions(
 
 @Composable
 private fun StatCard(
-    icon: String,
+    icon: ImageVector,
     title: String,
     primaryValue: String,
     modifier: Modifier = Modifier,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
     secondaryValue: String? = null,
     badgeText: String? = null,
 ) {
@@ -546,11 +636,14 @@ private fun StatCard(
             )
         )
     )
+    val colors = MaterialTheme.colorScheme
+    val isLight = colors.surface.luminance() >= 0.5f
     Surface(
         modifier = modifier,
         shape = ContinuousRoundedRectangle(26.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = CardDefaults.outlinedCardBorder()
+        color = colors.surface.copy(alpha = if (isLight) 0.24f else 0.16f),
+        shadowElevation = 0.dp,
+        border = BorderStroke(0.75.dp, colors.onSurface.copy(alpha = if (isLight) 0.12f else 0.14f))
     ) {
         Column(
             modifier = Modifier
@@ -563,9 +656,11 @@ private fun StatCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = icon,
-                    fontSize = 12.sp
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(14.dp)
                 )
                 Text(
                     text = title,

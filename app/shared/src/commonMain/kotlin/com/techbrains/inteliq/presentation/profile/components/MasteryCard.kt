@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +25,9 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.DonutLarge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -749,6 +750,7 @@ private fun TopicMasteryRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TierProgressBar(
     progress: Float,
@@ -762,23 +764,15 @@ private fun TierProgressBar(
         label = "ProgressBarAnimation"
     )
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .clip(ContinuousCapsule)
-            .background(trackColor)
-    ) {
-        if (animatedProgress > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(animatedProgress)
-                    .clip(ContinuousCapsule)
-                    .background(color)
-            )
-        }
-    }
+    LinearWavyProgressIndicator(
+        progress = { animatedProgress },
+        modifier = modifier.fillMaxWidth(),
+        color = color,
+        trackColor = trackColor,
+        amplitude = { p -> if (p <= 0.01f || p >= 0.99f) 0f else 1f },
+        wavelength = 28.dp,
+        waveSpeed = 18.dp
+    )
 }
 
 // ---------------------------------------------------------------------------

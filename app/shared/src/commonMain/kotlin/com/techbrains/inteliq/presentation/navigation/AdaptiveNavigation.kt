@@ -1,52 +1,63 @@
 package com.techbrains.inteliq.presentation.navigation
 
+import com.kyant.capsule.ContinuousCapsule
 import com.techbrains.inteliq.IqLogo
+import com.techbrains.inteliq.getPlatform
+import com.techbrains.inteliq.presentation.theme.DarkThemeMode
 import com.techbrains.inteliq.presentation.theme.Flame
 import com.techbrains.inteliq.presentation.theme.LocalHazeState
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.rememberHazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.glass.material3.material3
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
-
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,23 +68,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.techbrains.inteliq.presentation.theme.DarkThemeMode
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
+import inteliq.app.shared.generated.resources.Res
+import inteliq.app.shared.generated.resources.bxs__bolt
+import inteliq.app.shared.generated.resources.coolicons__book_open_fill_round
+import inteliq.app.shared.generated.resources.fluent_settings_light
+import inteliq.app.shared.generated.resources.fluent_weather_moon_light
+import inteliq.app.shared.generated.resources.fluent_weather_sunny_light
+import inteliq.app.shared.generated.resources.iconamoon__profile_fill
+import inteliq.app.shared.generated.resources.iconaut__book_open_sparkles_solid
+import inteliq.app.shared.generated.resources.mingcute__barbell_fill
+import inteliq.app.shared.generated.resources.mingcute_home_7_fill
+import inteliq.app.shared.generated.resources.streamline_flex__location_compass_2_solid
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 val LocalBottomNavBarPadding = staticCompositionLocalOf { 0.dp }
+val LocalSideNavBarPadding = staticCompositionLocalOf { 0.dp }
+val LocalTopBarPadding = staticCompositionLocalOf { 0.dp }
+val LocalIsCompact = staticCompositionLocalOf { true }
 
 /**
  * Adaptive Window Size Classification (per official Material 3 / @adaptive skill)
@@ -86,16 +116,32 @@ enum class AdaptiveWindowSizeClass {
 
 data class NavigationNavItem(
     val title: String,
-    val icon: ImageVector,
+    val icon: DrawableResource,
     val destination: ScreenDestination.Main
 )
 
 val mainNavItems = listOf(
-    NavigationNavItem("Home", Icons.Default.Home, ScreenDestination.Main.Home),
-    NavigationNavItem("Learn", Icons.Default.AutoStories, ScreenDestination.Main.Learn),
-    NavigationNavItem("Discover", Icons.Default.Explore, ScreenDestination.Main.Discover),
-    NavigationNavItem("Practice", Icons.Default.FitnessCenter, ScreenDestination.Main.Practice),
-    NavigationNavItem("Profile", Icons.Default.Person, ScreenDestination.Main.Profile)
+    NavigationNavItem("Home", Res.drawable.mingcute_home_7_fill, ScreenDestination.Main.Home),
+    NavigationNavItem(
+        "Learn",
+        Res.drawable.coolicons__book_open_fill_round,
+        ScreenDestination.Main.Learn
+    ),
+    NavigationNavItem(
+        "Discover",
+        Res.drawable.streamline_flex__location_compass_2_solid,
+        ScreenDestination.Main.Discover
+    ),
+    NavigationNavItem(
+        "Practice",
+        Res.drawable.mingcute__barbell_fill,
+        ScreenDestination.Main.Practice
+    ),
+    NavigationNavItem(
+        "Profile",
+        Res.drawable.iconamoon__profile_fill,
+        ScreenDestination.Main.Profile
+    )
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -109,11 +155,12 @@ fun AdaptiveNavigationLayout(
     userEmail: String = "student@inteliq.edu",
     isDarkTheme: Boolean = false,
     onToggleDarkTheme: () -> Unit = {},
+    isSettingsOpen: Boolean = false,
+    onOpenSettings: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
-    val showTopHeader = currentTab != ScreenDestination.Main.Profile && currentTab != ScreenDestination.Main.Discover
     val hazeState = LocalHazeState.current ?: rememberHazeState()
-    var isDrawerExpanded by rememberSaveable { mutableStateOf(true) }
+    val themeMode = if (isDarkTheme) DarkThemeMode.DARK else DarkThemeMode.LIGHT
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val sizeClass = when {
@@ -121,37 +168,73 @@ fun AdaptiveNavigationLayout(
             maxWidth < 840.dp -> AdaptiveWindowSizeClass.MEDIUM
             else -> AdaptiveWindowSizeClass.EXPANDED
         }
+        val isCompact = sizeClass == AdaptiveWindowSizeClass.COMPACT
+        val showMobileHeader = isCompact && !isSettingsOpen &&
+                currentTab != ScreenDestination.Main.Profile &&
+                currentTab != ScreenDestination.Main.Discover
+        val allowBackdropUnderTopBar = currentTab == ScreenDestination.Main.Home
+        val needsTopStatusBarPadding = !showMobileHeader && !isSettingsOpen &&
+                currentTab != ScreenDestination.Main.Home &&
+                currentTab != ScreenDestination.Main.Profile &&
+                currentTab != ScreenDestination.Main.Discover
 
-        when (sizeClass) {
-            AdaptiveWindowSizeClass.COMPACT -> {
-                // Mobile Layout: Top Header + Main Content + Floating Nav Bar at Bottom
-                Scaffold(
-                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                    topBar = {
-                        if (showTopHeader) {
-                            TopHeaderAppLogoAndStats(
-                                isDarkTheme = isDarkTheme,
-                                onToggleDarkTheme = onToggleDarkTheme,
-                                hazeState = hazeState
-                            )
+        var isDrawerExpanded by rememberSaveable(sizeClass) {
+            mutableStateOf(sizeClass == AdaptiveWindowSizeClass.EXPANDED)
+        }
+        val targetSideNavPadding = when {
+            isCompact -> 0.dp
+            isDrawerExpanded -> 296.dp
+            else -> 100.dp
+        }
+        val sideNavPadding by animateDpAsState(
+            targetValue = targetSideNavPadding,
+            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+            label = "SideNavPadding"
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                topBar = {
+                    if (showMobileHeader) {
+                        TopHeaderAppLogoAndStats(
+                            isDarkTheme = isDarkTheme,
+                            onOpenSettings = onOpenSettings,
+                            hazeState = hazeState
+                        )
+                    }
+                }
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        .padding(
+                            top = if (allowBackdropUnderTopBar) 0.dp else innerPadding.calculateTopPadding()
+                        )
+                ) {
+                    CompositionLocalProvider(
+                        LocalBottomNavBarPadding provides if (isCompact) 68.dp else 0.dp,
+                        LocalSideNavBarPadding provides sideNavPadding,
+                        LocalTopBarPadding provides if (allowBackdropUnderTopBar) innerPadding.calculateTopPadding() else 0.dp,
+                        LocalIsCompact provides isCompact
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (needsTopStatusBarPadding) Modifier.statusBarsPadding() else Modifier)
+                                .hazeSource(hazeState)
+                        ) {
+                            content()
                         }
                     }
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    ) {
-                        CompositionLocalProvider(LocalBottomNavBarPadding provides 68.dp) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .hazeSource(hazeState)
-                            ) {
-                                content()
-                            }
-                        }
 
+                    if (isCompact) {
                         // Floating Navigation Bar anchored at bottom with shadow clearance space
                         FloatingNavigationBar(
                             currentTab = currentTab,
@@ -166,121 +249,69 @@ fun AdaptiveNavigationLayout(
                 }
             }
 
-            AdaptiveWindowSizeClass.MEDIUM -> {
-                // Tablet Layout: Floating Side Navigation Rail + Main Header & Content
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
+            if (!isCompact) {
+                // Medium (default rail) & Expanded (default drawer) overlay content so backgrounds extend underneath
+                SharedTransitionLayout(
+                    modifier = Modifier.align(Alignment.CenterStart)
                 ) {
-                    AdaptiveNavigationRail(
-                        currentTab = currentTab,
-                        onTabSelected = onTabSelected,
-                        onLogout = onLogout,
-                        isDarkThemeMode = if (isDarkTheme) DarkThemeMode.DARK else DarkThemeMode.LIGHT,
-                        hazeState = hazeState
-                    )
-
-                    Scaffold(
-                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                        topBar = {
-                            if (showTopHeader) {
-                                TopHeaderAppLogoAndStats(
-                                    isDarkTheme = isDarkTheme,
-                                    onToggleDarkTheme = onToggleDarkTheme,
-                                    hazeState = hazeState
+                    AnimatedContent(
+                        targetState = isDrawerExpanded,
+                        transitionSpec = {
+                            (fadeIn(animationSpec = tween(220, delayMillis = 60)) togetherWith
+                                    fadeOut(animationSpec = tween(160)))
+                                .using(SizeTransform(clip = false))
+                        },
+                        label = "DrawerRailTransition"
+                    ) { expanded ->
+                        CompositionLocalProvider(
+                            LocalSharedTransitionScope provides this@SharedTransitionLayout,
+                            LocalNavAnimatedVisibilityScope provides this@AnimatedContent
+                        ) {
+                            if (expanded) {
+                                AdaptiveNavigationDrawer(
+                                    currentTab = currentTab,
+                                    onTabSelected = onTabSelected,
+                                    onLogout = onLogout,
+                                    userName = userName,
+                                    userEmail = userEmail,
+                                    isDarkThemeMode = themeMode,
+                                    hazeState = hazeState,
+                                    onCollapse = { isDrawerExpanded = false }
                                 )
-                            }
-                        }
-                    ) { innerPadding ->
-                        CompositionLocalProvider(LocalBottomNavBarPadding provides 0.dp) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .hazeSource(hazeState)
-                                    .padding(innerPadding)
-                            ) {
-                                content()
+                            } else {
+                                AdaptiveNavigationRail(
+                                    currentTab = currentTab,
+                                    onTabSelected = onTabSelected,
+                                    onLogout = onLogout,
+                                    isDarkThemeMode = themeMode,
+                                    hazeState = hazeState,
+                                    onExpand = { isDrawerExpanded = true }
+                                )
                             }
                         }
                     }
                 }
-            }
 
-            AdaptiveWindowSizeClass.EXPANDED -> {
-                // Desktop Layout: Collapsible Navigation Drawer / Rail + Main Header & Content
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                ) {
-                    SharedTransitionLayout {
-                        AnimatedContent(
-                            targetState = isDrawerExpanded,
-                            transitionSpec = {
-                                (fadeIn(animationSpec = tween(220, delayMillis = 60)) togetherWith
-                                    fadeOut(animationSpec = tween(160)))
-                                    .using(SizeTransform(clip = false))
-                            },
-                            label = "DrawerRailTransition"
-                        ) { expanded ->
-                            CompositionLocalProvider(
-                                LocalSharedTransitionScope provides this@SharedTransitionLayout,
-                                LocalNavAnimatedVisibilityScope provides this@AnimatedContent
-                            ) {
-                                if (expanded) {
-                                    AdaptiveNavigationDrawer(
-                                        currentTab = currentTab,
-                                        onTabSelected = onTabSelected,
-                                        onLogout = onLogout,
-                                        userName = userName,
-                                        userEmail = userEmail,
-                                        isDarkThemeMode = if (isDarkTheme) DarkThemeMode.DARK else DarkThemeMode.LIGHT,
-                                        hazeState = hazeState,
-                                        onCollapse = { isDrawerExpanded = false }
-                                    )
-                                } else {
-                                    AdaptiveNavigationRail(
-                                        currentTab = currentTab,
-                                        onTabSelected = onTabSelected,
-                                        onLogout = onLogout,
-                                        isDarkThemeMode = if (isDarkTheme) DarkThemeMode.DARK else DarkThemeMode.LIGHT,
-                                        hazeState = hazeState,
-                                        onExpand = { isDrawerExpanded = true }
-                                    )
-                                }
-                            }
-                        }
+                // Desktop & Tablet: Icon-only Dark Mode toggle and Settings button with right padding for Windows caption buttons
+                if (!isSettingsOpen) {
+                    val hasCaptionButtons = getPlatform().hasWindowCaptionButtons
+                    val controlsModifier = if (hasCaptionButtons) {
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(end = 138.dp)
+                            .height(32.dp)
+                    } else {
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .statusBarsPadding()
+                            .padding(top = 8.dp, end = 16.dp)
                     }
-
-                    Scaffold(
-                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                        topBar = {
-                            if (showTopHeader) {
-                                TopHeaderAppLogoAndStats(
-                                    isDarkTheme = isDarkTheme,
-                                    onToggleDarkTheme = onToggleDarkTheme,
-                                    hazeState = hazeState
-                                )
-                            }
-                        }
-                    ) { innerPadding ->
-                        CompositionLocalProvider(LocalBottomNavBarPadding provides 0.dp) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .hazeSource(hazeState)
-                                ) {
-                                    content()
-                                }
-                            }
-                        }
-                    }
+                    DesktopTopActionControls(
+                        isDarkTheme = isDarkTheme,
+                        onToggleDarkTheme = onToggleDarkTheme,
+                        onOpenSettings = onOpenSettings,
+                        modifier = controlsModifier
+                    )
                 }
             }
         }
@@ -288,117 +319,183 @@ fun AdaptiveNavigationLayout(
 }
 
 /**
- * Top Header containing Logo, Streak/XP Stats, and Dark/Light Mode Toggle
+ * Floating icon-only Dark Mode toggle & Settings controls matching Windows caption button style.
+ */
+@Composable
+fun DesktopTopActionControls(
+    isDarkTheme: Boolean,
+    onToggleDarkTheme: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(0.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CaptionActionButton(
+            isDarkTheme = isDarkTheme,
+            onClick = onToggleDarkTheme
+        ) {
+            Icon(
+                painter = if (isDarkTheme) painterResource(Res.drawable.fluent_weather_sunny_light) else painterResource(
+                    Res.drawable.fluent_weather_moon_light
+                ),
+                contentDescription = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
+                tint = if (isDarkTheme) Color.White else Color.Black,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+
+        CaptionActionButton(
+            isDarkTheme = isDarkTheme,
+            onClick = onOpenSettings
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.fluent_settings_light),
+                contentDescription = "Settings",
+                tint = if (isDarkTheme) Color.White else Color.Black,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CaptionActionButton(
+    isDarkTheme: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val backgroundColor = when {
+        isPressed -> if (isDarkTheme) Color(0x0AFFFFFF) else Color(0x06000000)
+        isHovered -> if (isDarkTheme) Color(0x0FFFFFFF) else Color(0x09000000)
+        else -> Color.Transparent
+    }
+
+    Box(
+        modifier = modifier
+            .background(backgroundColor)
+            .size(46.dp, 34.dp)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
+
+/**
+ * Mobile-only Top Header containing IQ Logo (without text), Streak, XP, and Settings icon arranged with SpaceAround.
  */
 @Composable
 fun TopHeaderAppLogoAndStats(
     isDarkTheme: Boolean = false,
-    onToggleDarkTheme: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     hazeState: HazeState? = LocalHazeState.current
 ) {
     val activeHaze = hazeState ?: LocalHazeState.current
+    val blurStyle = remember { HazeBlurStyle { blurRadius(18.dp) } }
     val topBarModifier = if (activeHaze != null) {
         modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .hazeGlass(
+            .hazeBlur(
                 input = HazeInput.Backdrop(activeHaze),
-                style = GlassStyle.material3()
+                style = blurStyle
             )
     } else {
-        modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
+        modifier.fillMaxWidth()
     }
 
     Surface(
         modifier = topBarModifier,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+        color = Color.Transparent,
         shadowElevation = 0.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 1. IQ Logo (no text)
                 IqLogo(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.height(26.dp),
                     isDarkTheme = isDarkTheme
                 )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "IntelIQ",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Streak Pill
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Flame.copy(alpha = 0.12f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("🔥", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "5 days",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Flame
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // XP Pill
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("⚡", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "1,250 XP",
-                            fontSize = 13.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Dark / Light Mode Toggle Button
-                IconButton(
-                    onClick = onToggleDarkTheme,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                // 2. Streak Pill
+                Row(
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
-                        contentDescription = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
+                        imageVector = Icons.Rounded.LocalFireDepartment,
+                        contentDescription = "Streak",
+                        tint = Flame,
+                        modifier = Modifier.size(21.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "21",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Flame,
+                        maxLines = 1
                     )
                 }
+
+                // 3. XP Pill
+                Row(
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.bxs__bolt),
+                        contentDescription = "XP",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        text = "1,250",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1
+                    )
+                }
+
+                // 4. Settings Icon Button
+                IconButton(
+                    onClick = onOpenSettings,
+                    shape = CircleShape,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+
+                HorizontalDivider(
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                )
             }
         }
     }

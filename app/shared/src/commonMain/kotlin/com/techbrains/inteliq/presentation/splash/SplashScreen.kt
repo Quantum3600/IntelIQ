@@ -53,6 +53,7 @@ fun SplashScreen(
         ) {
             Text(
                 text = "IntelIQ",
+                style = MaterialTheme.typography.headlineLarge,
                 fontSize = 42.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

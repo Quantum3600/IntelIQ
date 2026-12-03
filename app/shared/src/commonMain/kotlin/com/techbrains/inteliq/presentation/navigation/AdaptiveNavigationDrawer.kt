@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,14 +61,16 @@ import com.techbrains.inteliq.presentation.theme.LocalHazeState
 import com.techbrains.inteliq.presentation.theme.styles.NavLayoutType
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.glass.material3.material3
+import inteliq.app.shared.generated.resources.iconamoon__profile_fill
 import io.github.quantum3600.stardust.rememberStardustMeshState
 import io.github.quantum3600.stardust.stardustMesh
 import io.github.quantum3600.stardust.stardustMeshAnimation
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Adaptive Navigation Drawer for Desktop
@@ -88,19 +91,24 @@ fun AdaptiveNavigationDrawer(
     animatedVisibilityScope: AnimatedVisibilityScope? = LocalNavAnimatedVisibilityScope.current
 ) {
     val activeHaze = hazeState ?: LocalHazeState.current
+    val blurStyle = remember { HazeBlurStyle { blurRadius(24.dp) } }
+    val interactionSource = remember { MutableInteractionSource() }
+    val baseModifier = modifier
+        .padding(8.dp)
+        .statusBarsPadding()
+        .navigationBarsPadding()
+        .fillMaxHeight()
+        .width(272.dp)
+        .clip(ContinuousRoundedRectangle(32.dp))
     val drawerModifier = if (activeHaze != null) {
-        modifier.padding(16.dp).hazeBlur(
+        baseModifier.hazeBlur(
             input = HazeInput.Backdrop(activeHaze),
-            style = HazeMaterials.thick()
+            style = blurStyle
         )
-    } else modifier
+    } else baseModifier
 
     Column(
         modifier = drawerModifier
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .fillMaxHeight()
-            .width(264.dp)
             .styleable(
                 style = ComponentStyles.navDrawerStyle
             ),
@@ -123,16 +131,8 @@ fun AdaptiveNavigationDrawer(
                     horizontalAlignment = Alignment.Start
                 ) {
                     InteliqLogo(
-                        modifier = Modifier.fillMaxWidth(if (onCollapse != null) 0.85f else 0.8f),
+                        modifier = Modifier.fillMaxWidth(),
                         isDarkTheme = isDarkThemeMode == DarkThemeMode.DARK
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Dynamic Knowledge Tracing",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -150,18 +150,19 @@ fun AdaptiveNavigationDrawer(
                         onClick = onCollapse,
                         modifier = Modifier
                             .then(toggleModifier)
-                            .size(36.dp)
+                            .padding(start = 8.dp)
+                            .size(28.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.MenuOpen,
                             contentDescription = "Collapse to Navigation Rail",
                             tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(56.dp))
 
             // Expanded Navigation Items (excluding Profile which is anchored at bottom)
             mainNavItems
@@ -225,7 +226,7 @@ fun AdaptiveNavigationDrawer(
                                     onClick = { onTabSelected(item.destination) }
                                 )
                                 .styleable(style = itemStyle)
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val iconModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
@@ -238,20 +239,20 @@ fun AdaptiveNavigationDrawer(
                             } else Modifier
 
                             Icon(
-                                imageVector = item.icon,
+                                painter = painterResource(item.icon),
                                 contentDescription = item.title,
-                                tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                                 modifier = Modifier
                                     .then(iconModifier)
-                                    .size(20.dp)
+                                    .size(32.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = item.title,
-                                fontSize = 14.sp,
+                                fontSize = 18.sp,
                                 fontFamily = itemFontFamily,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                             )
                         }
                     }
@@ -263,7 +264,7 @@ fun AdaptiveNavigationDrawer(
         val profileCardShape = ComponentStyles.rememberAnimatedNavItemShape(
             destination = ScreenDestination.Main.Profile,
             isSelected = isProfileSelected,
-            layoutType = com.techbrains.inteliq.presentation.theme.styles.NavLayoutType.DRAWER
+            layoutType = NavLayoutType.DRAWER
         )
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -278,9 +279,15 @@ fun AdaptiveNavigationDrawer(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(profileCardShape)
-                        .clickable { onTabSelected(ScreenDestination.Main.Profile) }
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = ripple(
+                                bounded = true,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        ) { onTabSelected(ScreenDestination.Main.Profile) }
                         .styleable(
-                            style = if (isProfileSelected) ComponentStyles.selectedNavItemStyle else ComponentStyles.profileCardStyle
+                            style = ComponentStyles.profileCardStyle
                         )
                         .padding(12.dp)
                 ) {
@@ -311,7 +318,7 @@ fun AdaptiveNavigationDrawer(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Person,
+                                    painter = painterResource(Res.drawable.iconamoon__profile_fill),
                                     contentDescription = "User Avatar",
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(20.dp)

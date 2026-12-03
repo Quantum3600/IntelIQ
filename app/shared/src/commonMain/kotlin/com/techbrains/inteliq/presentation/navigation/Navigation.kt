@@ -22,6 +22,17 @@ sealed interface ScreenDestination {
     data class CourseDetail(val courseId: String) : ScreenDestination
     data class TopicDetail(val topicId: String) : ScreenDestination
     data class Question(val questionId: String) : ScreenDestination
+    data class CourseLearning(
+        val courseId: String,
+        val moduleId: String
+    ) : ScreenDestination
+    data class CourseQuiz(
+        val courseId: String,
+        val courseTitle: String,
+        val categoryId: String,
+        val featuredQuestionId: String,
+        val moduleId: String? = null
+    ) : ScreenDestination
     data class AnswerFeedback(val attemptId: String) : ScreenDestination
 }
 

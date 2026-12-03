@@ -55,7 +55,7 @@ object NavigationStyles {
         @Composable get() {
             val colors = MaterialTheme.colorScheme
             return Style {
-                background(colors.surface.copy(alpha = 0.70f))
+                background(colors.surfaceVariant.copy(alpha = 0.50f))
                 shape(ContinuousRoundedRectangle(24.dp))
                 contentPadding(vertical = 16.dp, horizontal = 8.dp)
             }
@@ -66,7 +66,7 @@ object NavigationStyles {
         @Composable get() {
             val colors = MaterialTheme.colorScheme
             return Style {
-                background(colors.surface.copy(alpha = 0.70f))
+                background(colors.surfaceVariant.copy(alpha = 0.50f))
                 shape(ContinuousRoundedRectangle(32.dp))
                 contentPadding(16.dp)
             }

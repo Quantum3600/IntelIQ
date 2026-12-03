@@ -55,6 +55,7 @@ import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.glass.material3.material3
 import io.github.quantum3600.stardust.stardustMeshAnimation
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Floating Navigation Bar for Mobile with animated expanding tabs and Haze glass blur.
@@ -89,7 +90,7 @@ fun FloatingNavigationBar(
                 val isSelected = currentTab == item.destination
                 val interactionSource = remember { MutableInteractionSource() }
                 val contentColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
                     label = "ContentColorAnimation",
                 )
@@ -121,15 +122,15 @@ fun FloatingNavigationBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            imageVector = item.icon,
+                            painter = painterResource(item.icon),
                             contentDescription = item.title,
                             tint = contentColor,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                         AnimatedVisibility(
                             visible = isSelected,
@@ -185,7 +186,7 @@ fun FloatingNavigationBar(
 @Composable
 fun FloatingNavigationBarPreview() {
     IntelIQTheme(
-        darkTheme = false
+        darkTheme = true
     ) {
         Surface(
             color = Color.Cyan

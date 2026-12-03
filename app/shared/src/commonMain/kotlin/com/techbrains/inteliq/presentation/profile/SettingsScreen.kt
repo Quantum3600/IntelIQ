@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialkolor.PaletteStyle
 import com.techbrains.inteliq.presentation.navigation.LocalBottomNavBarPadding
+import com.techbrains.inteliq.presentation.navigation.LocalSideNavBarPadding
 import com.techbrains.inteliq.presentation.theme.DarkThemeMode
 import com.techbrains.inteliq.presentation.theme.Flame
 import com.techbrains.inteliq.presentation.theme.PresetSeedColors
@@ -102,6 +103,7 @@ fun SettingsScreen(
     var hexError by remember { mutableStateOf<String?>(null) }
 
     val bottomNavBarPadding = LocalBottomNavBarPadding.current
+    val sideNavBarPadding = LocalSideNavBarPadding.current
 
     Box(
         modifier = modifier
@@ -115,7 +117,7 @@ fun SettingsScreen(
                 .statusBarsPadding()
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(
-                    start = 24.dp,
+                    start = 24.dp + sideNavBarPadding,
                     top = 24.dp,
                     end = 24.dp,
                     bottom = 24.dp + bottomNavBarPadding
@@ -146,6 +148,7 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = "Settings",
+                        style = MaterialTheme.typography.headlineLarge,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -183,6 +186,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Account Settings",
+                            style = MaterialTheme.typography.titleLarge,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -427,6 +431,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Theme & Appearance Settings",
+                            style = MaterialTheme.typography.titleLarge,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface

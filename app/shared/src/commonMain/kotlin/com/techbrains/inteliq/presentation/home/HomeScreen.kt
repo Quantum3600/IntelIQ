@@ -15,10 +15,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.techbrains.inteliq.domain.model.LocalAttemptRecord
 import com.techbrains.inteliq.presentation.discover.DiscoverCourse
@@ -36,6 +39,7 @@ import com.techbrains.inteliq.presentation.learn.LearnSeedData
 import com.techbrains.inteliq.presentation.navigation.LocalBottomNavBarPadding
 import com.techbrains.inteliq.presentation.navigation.LocalIsCompact
 import com.techbrains.inteliq.presentation.navigation.LocalSideNavBarPadding
+import com.techbrains.inteliq.presentation.navigation.LocalTopBarBlurState
 import com.techbrains.inteliq.presentation.navigation.LocalTopBarPadding
 import com.techbrains.inteliq.presentation.practice.PracticePreviewData
 import com.techbrains.inteliq.presentation.practice.PracticeProblem
@@ -71,9 +75,26 @@ fun HomeScreen(
     val sideNavPadding = LocalSideNavBarPadding.current
     val bottomNavPadding = LocalBottomNavBarPadding.current
     val topBarPadding = LocalTopBarPadding.current
+    val topBarBlurState = LocalTopBarBlurState.current
     val isCompact = LocalIsCompact.current
     val scrollState = rememberScrollState()
     val welcomeHazeState = rememberHazeState()
+    val density = LocalDensity.current
+    val blurThresholdPx = with(density) { 24.dp.toPx() }
+    val headerBlurProgressState = remember(blurThresholdPx) {
+        derivedStateOf {
+            (scrollState.value / blurThresholdPx).coerceIn(0f, 1f)
+        }
+    }
+
+    DisposableEffect(topBarBlurState, headerBlurProgressState) {
+        topBarBlurState?.progressState = headerBlurProgressState
+        onDispose {
+            if (topBarBlurState?.progressState === headerBlurProgressState) {
+                topBarBlurState.progressState = null
+            }
+        }
+    }
 
     val activeModule = activeTrack.currentActiveModule ?: activeTrack.allModules.firstOrNull()
 

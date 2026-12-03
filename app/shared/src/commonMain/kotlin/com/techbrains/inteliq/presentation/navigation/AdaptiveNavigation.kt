@@ -7,6 +7,7 @@ import com.techbrains.inteliq.presentation.theme.DarkThemeMode
 import com.techbrains.inteliq.presentation.theme.Flame
 import com.techbrains.inteliq.presentation.theme.LocalHazeState
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -20,6 +21,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -66,6 +68,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,14 +78,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import inteliq.app.shared.generated.resources.Res
 import inteliq.app.shared.generated.resources.bxs__bolt
@@ -97,12 +107,18 @@ import inteliq.app.shared.generated.resources.streamline_flex__location_compass_
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
+@Stable
+class TopBarBlurState {
+    var progressState by mutableStateOf<State<Float>?>(null)
+}
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 val LocalBottomNavBarPadding = staticCompositionLocalOf { 0.dp }
 val LocalSideNavBarPadding = staticCompositionLocalOf { 0.dp }
 val LocalTopBarPadding = staticCompositionLocalOf { 0.dp }
+val LocalTopBarBlurState = staticCompositionLocalOf<TopBarBlurState?> { null }
 val LocalIsCompact = staticCompositionLocalOf { true }
 
 /**
@@ -170,9 +186,11 @@ fun AdaptiveNavigationLayout(
         }
         val isCompact = sizeClass == AdaptiveWindowSizeClass.COMPACT
         val showMobileHeader = isCompact && !isSettingsOpen &&
-                currentTab != ScreenDestination.Main.Profile &&
-                currentTab != ScreenDestination.Main.Discover
-        val allowBackdropUnderTopBar = currentTab == ScreenDestination.Main.Home
+                currentTab != ScreenDestination.Main.Profile
+        val allowBackdropUnderTopBar = showMobileHeader
+        val topBarBlurState = remember(currentTab, showMobileHeader) {
+            if (showMobileHeader) TopBarBlurState() else null
+        }
         val needsTopStatusBarPadding = !showMobileHeader && !isSettingsOpen &&
                 currentTab != ScreenDestination.Main.Home &&
                 currentTab != ScreenDestination.Main.Profile &&
@@ -205,7 +223,8 @@ fun AdaptiveNavigationLayout(
                         TopHeaderAppLogoAndStats(
                             isDarkTheme = isDarkTheme,
                             onOpenSettings = onOpenSettings,
-                            hazeState = hazeState
+                            hazeState = hazeState,
+                            scrollBlurState = topBarBlurState
                         )
                     }
                 }
@@ -222,6 +241,7 @@ fun AdaptiveNavigationLayout(
                         LocalBottomNavBarPadding provides if (isCompact) 68.dp else 0.dp,
                         LocalSideNavBarPadding provides sideNavPadding,
                         LocalTopBarPadding provides if (allowBackdropUnderTopBar) innerPadding.calculateTopPadding() else 0.dp,
+                        LocalTopBarBlurState provides topBarBlurState,
                         LocalIsCompact provides isCompact
                     ) {
                         Box(
@@ -235,6 +255,50 @@ fun AdaptiveNavigationLayout(
                     }
 
                     if (isCompact) {
+                        val backgroundColor = MaterialTheme.colorScheme.background
+                        val tintAlpha = if (backgroundColor.luminance() >= 0.5f) 0.35f else 0.45f
+                        val bottomBlurStyle = remember(backgroundColor, tintAlpha) {
+                            HazeBlurStyle {
+                                blurEnabled(true)
+                                blurRadius(22.dp)
+                                backgroundColor(Color.Transparent)
+                                colorEffects(
+                                    listOf(
+                                        HazeColorEffect.tint(backgroundColor.copy(alpha = tintAlpha))
+                                    )
+                                )
+                                fallbackColorEffect(
+                                    HazeColorEffect.tint(backgroundColor.copy(alpha = 0.85f))
+                                )
+                                progressive(
+                                    HazeProgressive.verticalGradient(
+                                        easing = EaseInOut,
+                                        startIntensity = 0f,
+                                        endIntensity = 1f
+                                    )
+                                )
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .hazeBlur(
+                                    input = HazeInput.Backdrop(hazeState),
+                                    style = bottomBlurStyle
+                                )
+                                .background(
+                                    Brush.verticalGradient(
+                                        0f to Color.Transparent,
+                                        0.38f to backgroundColor.copy(alpha = 0.14f),
+                                        1f to backgroundColor.copy(alpha = 0.62f)
+                                    )
+                                )
+                                .navigationBarsPadding()
+                                .height(92.dp)
+                        )
+
                         // Floating Navigation Bar anchored at bottom with shadow clearance space
                         FloatingNavigationBar(
                             currentTab = currentTab,
@@ -401,10 +465,38 @@ fun TopHeaderAppLogoAndStats(
     isDarkTheme: Boolean = false,
     onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
-    hazeState: HazeState? = LocalHazeState.current
+    hazeState: HazeState? = LocalHazeState.current,
+    scrollBlurState: TopBarBlurState? = null
 ) {
     val activeHaze = hazeState ?: LocalHazeState.current
-    val blurStyle = remember { HazeBlurStyle { blurRadius(18.dp) } }
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+    val tintAlpha = if (surfaceColor.luminance() >= 0.5f) 0.62f else 0.72f
+
+    val blurStyle = if (scrollBlurState != null) {
+        remember(surfaceColor, tintAlpha, scrollBlurState) {
+            HazeBlurStyle {
+                val progress = scrollBlurState.progressState?.value ?: 0f
+                blurEnabled(progress > 0.01f)
+                blurRadius(18.dp)
+                backgroundColor(
+                    if (progress > 0.01f) surfaceColor.copy(alpha = progress) else Color.Transparent
+                )
+                colorEffects(
+                    listOf(
+                        HazeColorEffect.tint(surfaceColor.copy(alpha = tintAlpha * progress))
+                    )
+                )
+                fallbackColorEffect(
+                    HazeColorEffect.tint(surfaceColor.copy(alpha = 0.88f * progress))
+                )
+                alpha(progress)
+            }
+        }
+    } else {
+        remember { HazeBlurStyle { blurRadius(18.dp) } }
+    }
+
     val topBarModifier = if (activeHaze != null) {
         modifier
             .fillMaxWidth()
@@ -426,19 +518,19 @@ fun TopHeaderAppLogoAndStats(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
+                    .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // 1. IQ Logo (no text)
                 IqLogo(
-                    modifier = Modifier.height(26.dp),
+                    modifier = Modifier.height(32.dp),
                     isDarkTheme = isDarkTheme
                 )
 
                 // 2. Streak Pill
                 Row(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -459,7 +551,7 @@ fun TopHeaderAppLogoAndStats(
 
                 // 3. XP Pill
                 Row(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -479,22 +571,32 @@ fun TopHeaderAppLogoAndStats(
                 }
 
                 // 4. Settings Icon Button
-                IconButton(
-                    onClick = onOpenSettings,
-                    shape = CircleShape,
-                    modifier = Modifier.size(48.dp)
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClick = onOpenSettings
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Settings,
                         contentDescription = "Settings",
                         tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
+            }
 
-                HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            if (scrollBlurState != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(0.5.dp)
+                        .graphicsLayer { alpha = 0.35f * (scrollBlurState.progressState?.value ?: 0f) }
+                        .background(dividerColor)
                 )
             }
         }

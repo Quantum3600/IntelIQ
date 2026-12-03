@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -32,11 +33,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,6 +56,8 @@ import com.techbrains.inteliq.presentation.learn.components.LearnSidebarPanel
 import com.techbrains.inteliq.presentation.navigation.LocalBottomNavBarPadding
 import com.techbrains.inteliq.presentation.navigation.LocalIsCompact
 import com.techbrains.inteliq.presentation.navigation.LocalSideNavBarPadding
+import com.techbrains.inteliq.presentation.navigation.LocalTopBarBlurState
+import com.techbrains.inteliq.presentation.navigation.LocalTopBarPadding
 
 @Composable
 fun LearnScreen(
@@ -82,6 +88,7 @@ fun LearnScreenContent(
     val colors = MaterialTheme.colorScheme
     val sideNavPadding = LocalSideNavBarPadding.current
     val bottomNavPadding = LocalBottomNavBarPadding.current
+    val topBarPadding = LocalTopBarPadding.current
     val isCompact = LocalIsCompact.current
 
     val activeTrack = state.activeTrack
@@ -165,7 +172,7 @@ fun LearnScreenContent(
                     },
                     contentPadding = PaddingValues(
                         start = sideNavPadding + 16.dp,
-                        top = if (isCompact) 16.dp else 36.dp,
+                        top = if (isCompact) topBarPadding + 14.dp else 36.dp,
                         end = 16.dp,
                         bottom = 104.dp + bottomNavPadding
                     ),
@@ -321,8 +328,32 @@ private fun LearnMainRoadColumn(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val topBarBlurState = LocalTopBarBlurState.current
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val blurThresholdPx = with(density) { 24.dp.toPx() }
+    val headerBlurProgressState = remember(blurThresholdPx, listState) {
+        derivedStateOf {
+            val offsetPx = if (listState.firstVisibleItemIndex > 0) {
+                blurThresholdPx
+            } else {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            }
+            (offsetPx / blurThresholdPx).coerceIn(0f, 1f)
+        }
+    }
+
+    DisposableEffect(topBarBlurState, headerBlurProgressState) {
+        topBarBlurState?.progressState = headerBlurProgressState
+        onDispose {
+            if (topBarBlurState?.progressState === headerBlurProgressState) {
+                topBarBlurState.progressState = null
+            }
+        }
+    }
 
     LazyColumn(
+        state = listState,
         modifier = modifier,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(16.dp)

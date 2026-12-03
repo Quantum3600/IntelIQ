@@ -1,13 +1,5 @@
 package com.techbrains.inteliq
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -152,12 +144,7 @@ fun App(
             else navigator.currentDestination
         }
 
-        AnimatedContent(
-            targetState = topLevelTarget,
-            transitionSpec = { fadeIn(animationSpec = tween(250)) togetherWith fadeOut(animationSpec = tween(250)) },
-            label = "ScreenTransition"
-        ) { target ->
-            when (target) {
+        when (val target = topLevelTarget) {
                 is ScreenDestination.Splash -> {
                     SplashScreen(
                         onSplashFinished = {
@@ -306,7 +293,6 @@ fun App(
                     )
                 }
             }
-        }
     }
 }
 
@@ -359,54 +345,38 @@ fun MainAppShell(
         isSettingsOpen = isSettingsOpen,
         onOpenSettings = { isSettingsOpen = true }
     ) {
-        AnimatedContent(
-            targetState = isSettingsOpen,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(180))
-            },
-            label = "SettingsOverlayTransition"
-        ) { settingsOpen ->
-            if (settingsOpen) {
-                SettingsScreen(
-                    userName = userName,
-                    userEmail = userEmail,
-                    themeState = themeState,
-                    onUpdateThemeState = onUpdateThemeState,
-                    onLogout = {
-                        isSettingsOpen = false
-                        onLogout()
-                    },
-                    onBackToProfile = { isSettingsOpen = false }
-                )
-            } else {
-                MainTabContent(
-                    currentTab = currentTab,
-                    userName = userName,
-                    userEmail = userEmail,
-                    themeState = themeState,
-                    practiceViewModel = practiceViewModel,
-                    discoverViewModel = discoverViewModel,
-                    learnViewModel = learnViewModel,
-                    attemptHistory = attemptHistory,
-                    onUpdateThemeState = onUpdateThemeState,
-                    onTabSelected = onTabSelected,
-                    onOpenSettings = { isSettingsOpen = true },
-                    onOpenQuestion = onOpenQuestion,
-                    onOpenLearningMaterial = onOpenLearningMaterial,
-                    onOpenCourseQuiz = onOpenCourseQuiz,
-                    onLogout = onLogout
-                )
-            }
+        if (isSettingsOpen) {
+            SettingsScreen(
+                userName = userName,
+                userEmail = userEmail,
+                themeState = themeState,
+                onUpdateThemeState = onUpdateThemeState,
+                onLogout = {
+                    isSettingsOpen = false
+                    onLogout()
+                },
+                onBackToProfile = { isSettingsOpen = false }
+            )
+        } else {
+            MainTabContent(
+                currentTab = currentTab,
+                userName = userName,
+                userEmail = userEmail,
+                themeState = themeState,
+                practiceViewModel = practiceViewModel,
+                discoverViewModel = discoverViewModel,
+                learnViewModel = learnViewModel,
+                attemptHistory = attemptHistory,
+                onUpdateThemeState = onUpdateThemeState,
+                onTabSelected = onTabSelected,
+                onOpenSettings = { isSettingsOpen = true },
+                onOpenQuestion = onOpenQuestion,
+                onOpenLearningMaterial = onOpenLearningMaterial,
+                onOpenCourseQuiz = onOpenCourseQuiz,
+                onLogout = onLogout
+            )
         }
     }
-}
-
-private fun getTabOrder(tab: ScreenDestination.Main): Int = when (tab) {
-    is ScreenDestination.Main.Home -> 0
-    is ScreenDestination.Main.Learn -> 1
-    is ScreenDestination.Main.Discover -> 2
-    is ScreenDestination.Main.Practice -> 3
-    is ScreenDestination.Main.Profile -> 4
 }
 
 @Composable
@@ -431,28 +401,7 @@ private fun MainTabContent(
     val practiceState by practiceViewModel.uiState.collectAsState()
     val learnState by learnViewModel.uiState.collectAsState()
 
-    AnimatedContent(
-        targetState = currentTab,
-        transitionSpec = {
-            val isForward = getTabOrder(targetState) > getTabOrder(initialState)
-            val directionMultiplier = if (isForward) 1 else -1
-
-            val enterSlide = slideInHorizontally(
-                animationSpec = tween(220, easing = FastOutSlowInEasing)
-            ) { fullWidth -> directionMultiplier * (fullWidth / 6) }
-
-            val exitSlide = slideOutHorizontally(
-                animationSpec = tween(180, easing = FastOutSlowInEasing)
-            ) { fullWidth -> -directionMultiplier * (fullWidth / 6) }
-
-            (fadeIn(animationSpec = tween(220, easing = FastOutSlowInEasing)) + enterSlide)
-                .togetherWith(
-                    fadeOut(animationSpec = tween(180, easing = FastOutSlowInEasing)) + exitSlide
-                )
-        },
-        label = "MainTabTransition"
-    ) { tab ->
-        when (tab) {
+    when (currentTab) {
             ScreenDestination.Main.Home -> HomeScreen(
                 userName = userName,
                 seedColor = themeState.seedColor,
@@ -515,6 +464,5 @@ private fun MainTabContent(
                 onExploreCourses = { onTabSelected(ScreenDestination.Main.Discover) },
                 onOpenSettings = onOpenSettings
             )
-        }
     }
 }
